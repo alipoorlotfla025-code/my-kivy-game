@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارش ورود مدیران</title>
+
+<style>
+body{
+  font-family:Tahoma,sans-serif;
+  direction:rtl;
+  background:#f0f0f0;
+  margin:0;
+  padding:10px;
+}
+
+.app{
+  max-width:520px;
+  margin:auto;
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,.2);
+}
+
+h2{
+  text-align:center;
+  color:#333;
+}
+
+label{
+  display:block;
+  margin-top:10px;
+  font-weight:bold;
+}
+
+input,select,button{
+  width:100%;
+  box-sizing:border-box;
+  padding:9px;
+  margin-top:5px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  font-size:14px;
+}
+
+button{
+  background:#007bff;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+  border:none;
+}
+
+button:hover{
+  background:#0056b3;
+}
+
+.delete{
+  background:#dc3545;
+}
+
+.green{
+  color:green;
+  font-weight:bold;
+}
+
+.blue{
+  color:#007bff;
+  font-weight:bold;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+
+table,th,td{
+  border:1px solid #ccc;
+}
+
+th{
+  background:#007bff;
+  color:#fff;
+  padding:7px;
+}
+
+td{
+  padding:5px;
+  text-align:center;
+}
+
+td input{
+  width:95%;
+  text-align:center;
+  margin:0;
+  direction:ltr;
+}
+
+#report{
+  margin-top:20px;
+  background:#fafafa;
+  padding:15px;
+  border-radius:8px;
+  font-size:14px;
+  border:1px solid #ddd;
+  white-space:pre-line;
+  direction:rtl;
+}
+
+.saveText{
+  text-align:center;
+  color:green;
+  font-size:12px;
+  margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h2>📋 گزارش ورود مدیران</h2>
+
+<label>روز هفته:</label>
+
+<select id="weekDay">
+<option value="شنبه">شنبه</option>
+<option value="یکشنبه">یکشنبه</option>
+<option value="دوشنبه">دوشنبه</option>
+<option value="سه‌شنبه">سه‌شنبه</option>
+<option value="چهارشنبه">چهارشنبه</option>
+<option value="پنجشنبه">پنجشنبه</option>
+<option value="جمعه">جمعه</option>
+</select>
+
+<label>تاریخ:</label>
+<input type="text" id="date" value="1405//">
+
+<h3 class="green">✅ مدیران حاضر</h3>
+
+<table id="managersTable">
+
+<tr>
+<th>نام مدیر</th>
+<th>ساعت ورود</th>
+</tr>
+
+<tr><td><input type="text" value="انصاری"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="واقف"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="میرزایی"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="خانی"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="اوتادی"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="اکبری"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="وحدتی"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="کوثری"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="منتظری"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="فراهانی"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="خداکرمی"></td><td><input class="timeInput" type="text" inputmode="numeric"></td></tr>
+<tr><td><input type="text" value="جماعتی"></td><td><input class="timeInput" type="text" value="8:45" inputmode="numeric"></td></tr>
+
+</table>
+
+<button onclick="addManager()">➕ افزودن مدیر</button>
+
+<button class="delete" onclick="removeManager()">➖ حذف آخرین مدیر</button>
+
+<h3 class="blue">📌 مدیران ماموریت / مرخصی</h3>
+
+<label>ماموریت:</label>
+<input type="text" id="missionStaff" value="حسنی">
+
+<label>مرخصی:</label>
+<input type="text" id="leaveStaff" value="×">
+
+<button onclick="generateReport()">تولید گزارش ✅</button>
+
+<button onclick="copyReport()">📋 کپی گزارش</button>
+
+<div class="saveText">
+💾 اطلاعات به‌صورت خودکار ذخیره می‌شود
+</div>
+
+<div id="report"></div>
+
+</div>
+
+<script>
+
+// تبدیل ساعت به شکل درست
+function formatTime(input){
+
+  let value = input.value;
+
+  // فقط عدد و :
+  value = value.replace(/[^0-9:]/g,'');
+
+  // اگر فقط ساعت وارد شد
+  if(value.length === 1 && value !== ":"){
+    value = value + ":";
+  }
+
+  // جلوگیری از چند :
+  let parts = value.split(":");
+
+  if(parts.length > 2){
+    value = parts[0] + ":" + parts[1];
+  }
+
+  // حداکثر دو رقم دقیقه
+  if(parts.length === 2){
+    parts[0] = parts[0].slice(0,2);
+    parts[1] = parts[1].slice(0,2);
+
+    value = parts[0] + ":" + parts[1];
+  }
+
+  input.value = value;
+
+  saveData();
+}
+
+
+// اتصال خودکار به کادرهای ساعت
+function activateTimeInputs(){
+
+  document.querySelectorAll(".timeInput").forEach(function(input){
+
+    input.addEventListener("input",function(){
+
+      formatTime(this);
+
+    });
+
+  });
+
+}
+
+
+// ذخیره اطلاعات
+function saveData(){
+
+  const data={
+    day:document.getElementById("weekDay").value,
+    date:document.getElementById("date").value,
+    mission:document.getElementById("missionStaff").value,
+    leave:document.getElementById("leaveStaff").value,
+    managers:[]
+  };
+
+  const rows=document.getElementById("managersTable").rows;
+
+  for(let i=1;i<rows.length;i++){
+
+    data.managers.push({
+      name:rows[i].cells[0].children[0].value,
+      time:rows[i].cells[1].children[0].value
+    });
+
+  }
+
+  localStorage.setItem(
+    "managerReportData",
+    JSON.stringify(data)
+  );
+}
+
+
+// بازیابی اطلاعات
+function loadData(){
+
+  const saved=localStorage.getItem("managerReportData");
+
+  if(!saved) return;
+
+  const data=JSON.parse(saved);
+
+  document.getElementById("weekDay").value=data.day || "شنبه";
+  document.getElementById("date").value=data.date || "1405//";
+  document.getElementById("missionStaff").value=data.mission || "حسنی";
+  document.getElementById("leaveStaff").value=data.leave || "×";
+
+  const table=document.getElementById("managersTable");
+
+  while(table.rows.length>1){
+    table.deleteRow(1);
+  }
+
+  data.managers.forEach(function(manager){
+
+    const row=table.insertRow();
+
+    const cell1=row.insertCell(0);
+    const cell2=row.insertCell(1);
+
+    cell1.innerHTML=
+      '<input type="text" value="'+manager.name+'">';
+
+    cell2.innerHTML=
+      '<input class="timeInput" type="text" inputmode="numeric" value="'+manager.time+'">';
+
+  });
+
+  activateTimeInputs();
+}
+
+
+// افزودن مدیر
+function addManager(){
+
+  const table=document.getElementById("managersTable");
+
+  const row=table.insertRow();
+
+  const cell1=row.insertCell(0);
+  const cell2=row.insertCell(1);
+
+  cell1.innerHTML=
+    '<input type="text" placeholder="نام مدیر">';
+
+  cell2.innerHTML=
+    '<input class="timeInput" type="text" inputmode="numeric" placeholder="مثلاً 8:30">';
+
+  activateTimeInputs();
+
+  saveData();
+}
+
+
+// حذف مدیر
+function removeManager(){
+
+  const table=document.getElementById("managersTable");
+
+  if(table.rows.length>1){
+
+    table.deleteRow(table.rows.length-1);
+
+    saveData();
+
+  }
+}
+
+
+// تبدیل ساعت برای مرتب‌سازی
+function parseTime(timeStr){
+
+  if(!timeStr) return 9999;
+
+  const parts=timeStr.split(":");
+
+  const hour=parseInt(parts[0],10);
+  const minute=parseInt(parts[1] || "0",10);
+
+  if(isNaN(hour)) return 9999;
+
+  return hour*60+minute;
+}
+
+
+// تولید گزارش
+function generateReport(){
+
+  saveData();
+
+  const day=document.getElementById("weekDay").value;
+
+  const date=document.getElementById("date").value;
+
+  const rows=document.getElementById("managersTable").rows;
+
+  let managers=[];
+
+  for(let i=1;i<rows.length;i++){
+
+    const name=
+      rows[i].cells[0].children[0].value.trim();
+
+    const time=
+      rows[i].cells[1].children[0].value.trim();
+
+    if(name){
+
+      managers.push({
+        name:name,
+        time:time,
+        totalMinutes:parseTime(time)
+      });
+
+    }
+
+  }
+
+
+  managers.sort(
+    (a,b)=>a.totalMinutes-b.totalMinutes
+  );
+
+
+  const missionStaff=
+    document.getElementById("missionStaff")
+    .value
+    .split(",");
+
+
+  const leaveStaff=
+    document.getElementById("leaveStaff")
+    .value
+    .split(",");
+
+
+  let report=
+`با سلام و احترام
+
+روز ${day} ${date}
+
+گزارش ورود مدیران تا ساعت ۱۰:۰۰ 🕙
+
+ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ
+
+✅ مدیران حاضر
+
+نام مدیر        | ساعت ورود`;
+
+
+  managers.forEach(function(m){
+
+    report +=
+      \n${m.name.padEnd(15," ")} | ${m.time};
+
+  });
+
+
+  report += `
+
+📌 مدیران ماموریت / مرخصی
+
+ماموریت: ${
+    missionStaff.filter(x=>x.trim()).join(" - ") || "×"
+  }
+
+مرخصی: ${
+    leaveStaff.filter(x=>x.trim()).join(" - ") || "×"
+  }
+
+ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ
+(مدیریت ایمنی و اقدامات تامینی)`;
+
+
+  document.getElementById("report").textContent=report;
+}
+
+
+// کپی
+function copyReport(){
+
+  const reportText=
+    document.getElementById("report").textContent;
+
+  if(!reportText.trim()){
+
+    alert("❗ ابتدا گزارش را تولید کنید.");
+
+    return;
+  }
+
+  navigator.clipboard.writeText(reportText)
+  .then(function(){
+
+    alert("✅ گزارش کپی شد!");
+
+  })
+  .catch(function(){
+
+    alert("❌ کپی انجام نشد.");
+
+  });
+
+}
+
+
+// ذخیره هنگام تغییر
+document.addEventListener("input",saveData);
+
+document.addEventListener("change",saveData);
+
+
+// شروع
+loadData();
+
+activateTimeInputs();
+
+</script>
+
+</body>
+</html>
